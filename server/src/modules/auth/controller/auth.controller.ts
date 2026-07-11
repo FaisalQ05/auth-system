@@ -64,6 +64,7 @@ export class AuthController {
   );
 
   keycloakLogin = asyncHandler(async (req: Request, res: Response) => {
+    console.log("🚀 KEYCLOAK SERVICE START Google.....");
     const code = (req.query.code as string) || "";
     const ip = req.ip;
 
@@ -82,8 +83,14 @@ export class AuthController {
       const redirectUrl = new URL(`${env.ORIGIN}/auth/keycloak/callback`);
       redirectUrl.searchParams.set("accessToken", result.accessToken);
 
+      console.log("🚀 KEYCLOAK SERVICE END Google.....", {
+        redirectUrl,
+        red: redirectUrl.toString(),
+      });
+
       return res.redirect(redirectUrl.toString());
     } catch (err: any) {
+      console.log({ err });
       // On error, redirect to login with error message
       const redirectUrl = new URL(`${env.ORIGIN}/login`);
       redirectUrl.searchParams.set("error", "keycloak_failed");
@@ -92,81 +99,17 @@ export class AuthController {
   });
 
   redirectToKeycloak = asyncHandler(async (_req, res) => {
-    const params = new URLSearchParams({
-      client_id: env.KEYCLOAK_CLIENT_ID,
-      response_type: "code",
-      scope: "openid profile email",
-      redirect_uri: env.KEYCLOAK_REDIRECT_URI,
-    });
+    const redirectUri = "http://localhost:4000/auth/google/callback";
 
     const url =
-      `${env.KEYCLOAK_EXTERNAL_URL}/realms/${env.KEYCLOAK_REALM}` +
-      `/protocol/openid-connect/auth?${params.toString()}`;
-
-    console.log({ url });
+      `${env.KEYCLOAK_EXTERNAL_URL}/realms/${env.KEYCLOAK_REALM}/protocol/openid-connect/auth` +
+      `?client_id=${env.KEYCLOAK_CLIENT_ID}` +
+      `&response_type=code` +
+      `&scope=openid email profile` +
+      `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+      `&kc_idp_hint=google`;
 
     res.redirect(url);
-  });
-
-  // Add this method to AuthController
-  testKeycloakDirect = asyncHandler(async (req: Request, res: Response) => {
-    try {
-      // Test 1: Check if Keycloak is reachable
-      console.log("Testing Keycloak connectivity...");
-      const realmResponse = await fetch(
-        `${env.KEYCLOAK_INTERNAL_URL}/realms/${env.KEYCLOAK_REALM}`
-      );
-
-      const results = {
-        realmReachable: realmResponse.ok,
-        realmStatus: realmResponse.status,
-        tokenEndpointWorking: false,
-        error: null as string | null,
-      };
-
-      if (!realmResponse.ok) {
-        results.error = `Realm not reachable: ${realmResponse.status}`;
-        sendResponse(res, {
-          data: results,
-          message: "Keycloak test results",
-          statusCode: 200,
-        });
-        return;
-      }
-
-      // Test 2: Try to get a token using client credentials (to verify client exists)
-      const tokenResponse = await fetch(
-        `${env.KEYCLOAK_INTERNAL_URL}/realms/${env.KEYCLOAK_REALM}/protocol/openid-connect/token`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            grant_type: "client_credentials",
-            client_id: env.KEYCLOAK_CLIENT_ID,
-            client_secret: env.KEYCLOAK_CLIENT_SECRET,
-          }),
-        }
-      );
-
-      results.tokenEndpointWorking = tokenResponse.ok;
-
-      if (!tokenResponse.ok) {
-        const errorText = await tokenResponse.text();
-        results.error = `Client credentials failed: ${tokenResponse.status} - ${errorText}`;
-      }
-
-      sendResponse(res, {
-        data: results,
-        message: "Keycloak diagnostics",
-        statusCode: 200,
-      });
-    } catch (error: any) {
-      sendResponse(res, {
-        data: { error: error.message },
-        message: "Keycloak test failed",
-        statusCode: 500,
-      });
-    }
   });
 
   refresh = asyncHandler(async (req, res) => {
@@ -241,26 +184,4 @@ export class AuthController {
       }
     }
   });
-
-  testClearKeycloakSessions = asyncHandler(
-    async (req: Request, res: Response) => {
-      const { email } = req.query as { email: string };
-
-      if (!email) {
-        return sendResponse(res, {
-          data: {},
-          message: "email query param required",
-          statusCode: 400,
-        });
-      }
-
-      await this.authService.clearAllKeycloakSessions(email);
-
-      sendResponse(res, {
-        data: {},
-        message: "All Keycloak sessions cleared",
-        statusCode: 200,
-      });
-    }
-  );
 }

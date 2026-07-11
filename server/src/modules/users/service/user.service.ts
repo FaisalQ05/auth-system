@@ -26,7 +26,13 @@ export class UserService {
   }
 
   async findByEmail(email: string, context?: Prisma.TransactionClient) {
-    return this.userRepository.findByEmail(email, context);
+    console.log("... findByEmail");
+    try {
+      return this.userRepository.findByEmail(email, context);
+    } catch (e) {
+      console.log({ e });
+      return null;
+    }
   }
 
   async findByUserId(id: string, context?: Prisma.TransactionClient) {

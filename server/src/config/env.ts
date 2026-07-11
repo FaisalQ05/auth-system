@@ -24,11 +24,6 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1, "GOOGLE_CLIENT_ID is required"),
   GOOGLE_CLIENT_SECRET: z.string().min(1, "GOOGLE_CLIENT_SECRET is required"),
 
-  // Keycloak
-
-  KEYCLOAK_ADMIN: z.string().min(1, "KEYCLOAK_ADMIN is required"),
-  KEYCLOAK_ADMIN_PASSWORD: z.string().min(1, "KEYCLOAK_ADMIN is required"),
-
   KEYCLOAK_INTERNAL_URL: z.url("KEYCLOAK_URL must be a valid URL"),
   KEYCLOAK_EXTERNAL_URL: z.url("KEYCLOAK_URL must be a valid URL"),
 
@@ -36,21 +31,14 @@ const envSchema = z.object({
 
   KEYCLOAK_CLIENT_ID: z.string().min(1, "KEYCLOAK_CLIENT_ID is required"),
 
-  KEYCLOAK_CLIENT_SECRET: z
-    .string()
-    .min(1, "KEYCLOAK_CLIENT_SECRET is required"),
-
-  KEYCLOAK_REDIRECT_URI: z.url("KEYCLOAK_REDIRECT_URI must be a valid URL"),
-
-  // mTLS
-  TLS_CA_CERT: z.string().min(1, "TLS_CA_CERT is required"),
-
-  TLS_SERVER_CERT: z.string().min(1, "TLS_SERVER_CERT is required"),
-
-  TLS_SERVER_KEY: z.string().min(1, "TLS_SERVER_KEY is required"),
+  // KEYCLOAK_CLIENT_SECRET: z
+  //   .string()
+  //   .min(1, "KEYCLOAK_CLIENT_SECRET is required"),
 });
 
 const parsed = envSchema.safeParse(process.env);
+
+console.log({ parsed });
 
 if (!parsed.success) {
   console.error("❌ Invalid environment variables:", parsed.error.format());

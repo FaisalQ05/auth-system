@@ -64,21 +64,21 @@ services:
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
-
       KC_HTTP_ENABLED: "true"
-
-      KC_HOSTNAME: localhost
-      KC_HOSTNAME_PORT: 8080
-
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_ADMIN: http://localhost:8080
       KC_HOSTNAME_STRICT: "false"
-      KC_HOSTNAME_STRICT_HTTPS: "false"
-
-      KC_HOSTNAME_URL: http://localhost:8080
-      KC_HOSTNAME_ADMIN_URL: http://localhost:8080
-
-      KC_PROXY: none
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: admin
+      KC_DB_PASSWORD: admin
 
     command: start-dev
-
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
-      - ./keycloak:/opt/keycloak/data
+      - keycloak_data:/opt/keycloak/data
+
+volumes:
+  keycloak_data:

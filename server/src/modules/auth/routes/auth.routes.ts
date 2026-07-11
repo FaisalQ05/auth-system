@@ -25,15 +25,9 @@ export const createAuthRoutes = (
     controller.googleLogin
   );
 
-  router.get("/keycloak/redirect", controller.redirectToKeycloak);
+  router.get("/google/redirect", controller.redirectToKeycloak);
 
-  router.get("/keycloak/callback", controller.keycloakLogin);
-
-  router.get("/keycloak/test", controller.testKeycloakDirect);
-  router.get(
-    "/keycloak/test/clear-sessions",
-    controller.testClearKeycloakSessions
-  );
+  router.get("/google/callback", controller.keycloakLogin);
 
   router.post("/refresh", controller.refresh);
   router.get("/me", auth(jwtService), controller.me);

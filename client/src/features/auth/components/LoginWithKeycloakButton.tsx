@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 
 export const LoginWithKeycloakButton = () => {
   const handleLogin = () => {
-    window.location.href = "http://localhost:4000/auth/keycloak/redirect"
+    window.location.href = "http://localhost:4000/auth/google/redirect"
   }
 
   return (

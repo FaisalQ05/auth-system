@@ -9,8 +9,14 @@ export class UserRepository {
   }
 
   findByEmail(email: string, tx?: Prisma.TransactionClient) {
-    const client = this.getPrismaClient(tx);
-    return client.user.findUnique({ where: { email } });
+    console.log("... findByEmail repository");
+    try {
+      const client = this.getPrismaClient(tx);
+      return client.user.findUnique({ where: { email } });
+    } catch (e) {
+      console.log({ e });
+      return null;
+    }
   }
 
   findById(id: string, tx?: Prisma.TransactionClient) {
